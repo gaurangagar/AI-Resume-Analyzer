@@ -5,10 +5,12 @@ const cors = require("cors");
 const authRouter = require("./routes/auth.routes")
 const reportRouter = require("./routes/report.routes")
 const resumeRouter = require("./routes/resume.routes")
+const connectDB=require("./config/database")
 
 const PORT = process.env.PORT || 5000;
 
 const app=express();
+connectDB();
 
 app.use(cors());
 

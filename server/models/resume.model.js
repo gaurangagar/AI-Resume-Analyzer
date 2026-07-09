@@ -22,4 +22,5 @@ const resumeSchema = new mongoose.Schema(
   }
 );
 
-export default mongoose.model("Resume", resumeSchema);
+const Resume = mongoose.model("Resume", resumeSchema);
+module.exports = Resume;

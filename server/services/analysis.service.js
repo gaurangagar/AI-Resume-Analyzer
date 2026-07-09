@@ -2,7 +2,6 @@ const { z } = require("zod");
 const { ChatGroq } = require("@langchain/groq");
 const { ChatPromptTemplate } = require("@langchain/core/prompts");
 const RAGService = require("./rag.service")
-const { ChatGroq } = require("@langchain/groq");
 const ANALYSIS_TEMPLATE = require("./prompts/analysis_template")
 
 const ResumeAnalysisSchema = z.object({

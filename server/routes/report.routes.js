@@ -9,7 +9,7 @@ const {
 const reportRouter = Router();
 
 reportRouter.post("/generate",authUser,generateReport);
-reportRouter.get("/",authUser,getUserReports);
+reportRouter.get("/user",authUser,getUserReports);
 reportRouter.get("/:id",authUser,getReportById);
 
 module.exports=reportRouter;

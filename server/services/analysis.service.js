@@ -2,7 +2,7 @@ const { z } = require("zod");
 const { ChatGroq } = require("@langchain/groq");
 const { ChatPromptTemplate } = require("@langchain/core/prompts");
 const RAGService = require("./rag.service")
-const ANALYSIS_TEMPLATE = require("./prompts/analysis_template")
+const ANALYSIS_TEMPLATE = require("./prompts/analysis_template");
 
 const ResumeAnalysisSchema = z.object({
     overallScore: z.number().min(0).max(100),
@@ -71,7 +71,7 @@ async function analyzeResumeAndJD(resumeText, jobDescription) {
 
     console.log("LLM response received");
 
-    return AnalysisSchema.parse(response);
+    return ResumeAnalysisSchema.parse(response);
 }
 
 module.exports = {

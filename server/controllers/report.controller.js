@@ -13,14 +13,21 @@ async function generateReport(req, res) {
             });
         }
 
-        const resume = await Resume.findById(resumeId);
+        const resume = await Resume.findOne({
+            _id: resumeId,
+            userId: req.user.userId
+        });
+
         if (!resume) {
-            return res.status(404).json({ message: 'Resume not found' });
+            return res.status(404).json({
+                message: "Resume not found"
+            });
         }
 
         const analysis = await analyzeResumeAndJD(resume.text, jobDescription);
+
         const resumeReport = await Report.create({
-            userId: req.user.id,
+            userId: req.user.userId,
             resumeId,
             jobDescription,
             report: {
@@ -36,7 +43,6 @@ async function generateReport(req, res) {
             }
 
         });
-
         return res.status(201).json({
             success: true,
             report: resumeReport
@@ -49,13 +55,8 @@ async function generateReport(req, res) {
 
 async function getUserReports(req, res) {
     try {
-        const userId = req.user.id;
-
+        const userId = req.user.userId;
         const reports = await Report.find({ userId }).sort({ createdAt: -1 });
-        if (!reports) {
-            return res.status(404).json({ message: 'Reports not found' });
-        }
-
         return res.status(200).json({
             success: true,
             reports: reports
@@ -66,7 +67,7 @@ async function getUserReports(req, res) {
     }
 }
 
-async function getReportById(req,res) {
+async function getReportById(req, res) {
     try {
         const report = await Report
             .findById(req.params.id)

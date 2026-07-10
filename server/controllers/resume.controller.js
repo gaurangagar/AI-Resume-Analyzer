@@ -1,5 +1,5 @@
 const Resume = require('../models/resume.model');
-const PDFParse = require('pdf-parse');
+const { PDFParse } = require('pdf-parse');
 const multer = require('multer');
 
 const upload = multer({
@@ -14,38 +14,48 @@ const upload = multer({
     }
 });
 
-async function uploadResume(req,res) {
+async function uploadResume(req, res) {
     try {
-        const files=req.files;
-        if(!files || files.length===0) {
-            return res.status(400).json({message:'No files uploaded'});
+        const file = req.file;
+        if (!file) {
+            return res.status(400).json({ message: 'No file uploaded' });
         }
-        const uploadedResumes=await Promise.all(files.map(async file=>{
-            const data=await PDFParse(file.buffer);
-            const resume=new Resume({
-                filename:file.originalname,
-                fileBuffer:file.buffer,
-                content:data.text
-            });
-            return await resume.save();
-        }));
+        const uint8Array = new Uint8Array(file.buffer);
+
+        const parser = new PDFParse(uint8Array);
+        const result = await parser.getText();
+
+        const resume = new Resume({
+            userId: req.user.userId,
+            fileName: file.originalname,
+            text: result.text
+        });
+
+        await resume.save();
+
+        return res.status(201).json({
+            success: true,
+            message: "Resume uploaded successfully",
+            resume
+        });
     } catch (error) {
         console.log(error);
-        res.status(500).json({message:'Server error'})
+        res.status(500).json({ message: error.message })
     }
 }
 
-async function getResumes(req,res) {
+async function getResumes(req, res) {
     try {
-        const resumes=await Resume.find({userId:req.user.id}).sort({createdAt:-1});
+        const userId = req.user.userId;
+        const resumes = await Resume.find({ userId }).sort({ createdAt: -1 });
         res.status(200).json(resumes);
     } catch (error) {
         console.log(error);
-        res.status(500).json({message:'Server error'})
+        res.status(500).json({ message: 'Server error' })
     }
 }
 
-module.exports={
+module.exports = {
     upload,
     uploadResume,
     getResumes

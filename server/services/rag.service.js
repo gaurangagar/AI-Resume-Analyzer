@@ -71,7 +71,7 @@ class RAGService {
 
         // Step 2
         const chunkEmbeddings = await Promise.all(
-            chunks.map((chunk) => this.generateEmbedding(chunk))
+            chunks.map((chunk) => this.generateEmbeddings(chunk))
         );
 
         console.log(
@@ -79,7 +79,7 @@ class RAGService {
         );
 
         // Step 3
-        const jdEmbedding = await this.generateEmbedding(jobDescription);
+        const jdEmbedding = await this.generateEmbeddings(jobDescription);
 
         // Step 4
         const scoredChunks = chunks.map((chunk, index) => ({
